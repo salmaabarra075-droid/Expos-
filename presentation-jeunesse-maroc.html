@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Jeunesse Marocaine - Présentation 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #006233 0%, #C1272D 100%);
+            overflow: hidden;
+            perspective: 1500px;
+        }
+
+        .container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .presentation {
+            width: 90%;
+            max-width: 1200px;
+            height: 80vh;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateZ(-1000px) rotateY(180deg);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            backface-visibility: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateZ(0) rotateY(0deg);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            transform: translateZ(-500px) translateX(-200px) rotateY(-45deg);
+            opacity: 0.3;
+            z-index: 5;
+        }
+
+        .slide.next {
+            transform: translateZ(-500px) translateX(200px) rotateY(45deg);
+            opacity: 0.3;
+            z-index: 5;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            color: #006233;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: slideInTop 1s ease-out;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            color: #C1272D;
+            margin-bottom: 25px;
+            text-align: center;
+            animation: slideInTop 1s ease-out 0.2s backwards;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            color: #006233;
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        p {
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #333;
+            text-align: center;
+            max-width: 900px;
+            animation: fadeIn 1s ease-out 0.4s backwards;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            animation: scaleIn 0.6s ease-out backwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.2s; }
+        .card:nth-child(2) { animation-delay: 0.3s; }
+        .card:nth-child(3) { animation-delay: 0.4s; }
+        .card:nth-child(4) { animation-delay: 0.5s; }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+            text-align: center;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 98, 51, 0.1);
+            border-radius: 10px;
+            min-width: 150px;
+            animation: bounceIn 0.8s ease-out backwards;
+        }
+
+        .stat-box:nth-child(1) { animation-delay: 0.2s; }
+        .stat-box:nth-child(2) { animation-delay: 0.4s; }
+        .stat-box:nth-child(3) { animation-delay: 0.6s; }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #C1272D;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: #006233;
+            margin-top: 10px;
+        }
+
+        .list {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .list-item {
+            font-size: 1.2em;
+            line-height: 2;
+            color: #333;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(193, 39, 45, 0.1);
+            border-left: 5px solid #C1272D;
+            border-radius: 5px;
+            animation: slideInLeft 0.6s ease-out backwards;
+        }
+
+        .list-item:nth-child(1) { animation-delay: 0.2s; }
+        .list-item:nth-child(2) { animation-delay: 0.3s; }
+        .list-item:nth-child(3) { animation-delay: 0.4s; }
+        .list-item:nth-child(4) { animation-delay: 0.5s; }
+        .list-item:nth-child(5) { animation-delay: 0.6s; }
+
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #006233;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            background: #006233;
+            color: white;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #006233;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+
+        .moroccan-flag {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 80px;
+            height: 60px;
+            background: #C1272D;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .star {
+            color: #006233;
+            font-size: 2.5em;
+        }
+
+        .image-placeholder {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #006233 0%, #C1272D 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            color: white;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: rotate3D 3s ease-in-out infinite;
+        }
+
+        @keyframes slideInTop {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) translateY(50px);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes rotate3D {
+            0%, 100% {
+                transform: rotateY(0deg) rotateX(0deg);
+            }
+            25% {
+                transform: rotateY(10deg) rotateX(5deg);
+            }
+            50% {
+                transform: rotateY(0deg) rotateX(10deg);
+            }
+            75% {
+                transform: rotateY(-10deg) rotateX(5deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .highlight {
+            color: #C1272D;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="moroccan-flag">
+            <span class="star">★</span>
+        </div>
+
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">8</span>
+        </div>
+
+        <div class="presentation">
+            <!-- Slide 1: Titre -->
+            <div class="slide active" data-slide="1">
+                <h1>🇲🇦 La Jeunesse Marocaine</h1>
+                <h2>Moteur du Développement National</h2>
+                <div class="image-placeholder">👥</div>
+                <p>Une présentation sur le rôle vital de la jeunesse dans la société marocaine moderne</p>
+            </div>
+
+            <!-- Slide 2: Introduction -->
+            <div class="slide" data-slide="2">
+                <h2>📊 Profil Démographique</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number">30%</div>
+                        <div class="stat-label">Population jeune (15-34 ans)</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">36M</div>
+                        <div class="stat-label">Population totale</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">60%</div>
+                        <div class="stat-label">En zones urbaines</div>
+                    </div>
+                </div>
+                <p style="margin-top: 40px;">La jeunesse marocaine représente une force démographique considérable et un potentiel immense pour l'avenir du pays.</p>
+            </div>
+
+            <!-- Slide 3: Éducation -->
+            <div class="slide" data-slide="3">
+                <h2>🎓 Éducation et Formation</h2>
+                <div class="content-grid">
+                    <div class="card">
+                        <span class="icon">📚</span>
+                        <h3>Enseignement Supérieur</h3>
+                        <p>Accès croissant aux universités et écoles spécialisées</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">💻</span>
+                        <h3>Formation Professionnelle</h3>
+                        <p>Programmes de qualification dans les métiers techniques</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">🌐</span>
+                        <h3>Apprentissage Digital</h3>
+                        <p>Adoption des technologies et de l'e-learning</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">🔬</span>
+                        <h3>Innovation</h3>
+                        <p>Encouragement de la recherche scientifique</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Entrepreneuriat -->
+            <div class="slide" data-slide="4">
+                <h2>🚀 Entrepreneuriat et Innovation</h2>
+                <div class="list">
+                    <div class="list-item">💡 <strong>Start-ups</strong> : Écosystème entrepreneurial dynamique avec de nombreuses initiatives</div>
+                    <div class="list-item">🏢 <strong>Incubateurs</strong> : Centres d'accompagnement pour jeunes entrepreneurs</div>
+                    <div class="list-item">💰 <strong>Financement</strong> : Programmes de soutien financier et microcrédits</div>
+                    <div class="list-item">🌍 <strong>Tech Hubs</strong> : Casablanca, Rabat et Marrakech comme pôles d'innovation</div>
+                    <div class="list-item">🤝 <strong>Réseautage</strong> : Événements et conférences pour connecter les jeunes talents</div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Culture et Arts -->
+            <div class="slide" data-slide="5">
+                <h2>🎨 Culture et Expression Artistique</h2>
+                <div class="content-grid">
+                    <div class="card">
+                        <span class="icon">🎵</span>
+                        <h3>Musique</h3>
+                        <p>Fusion entre tradition et modernité, hip-hop marocain</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">🎬</span>
+                        <h3>Cinéma</h3>
+                        <p>Nouvelle génération de réalisateurs et acteurs</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">✍️</span>
+                        <h3>Littérature</h3>
+                        <p>Jeunes auteurs explorant des thèmes contemporains</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">🖼️</span>
+                        <h3>Arts Visuels</h3>
+                        <p>Street art et expression créative urbaine</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Engagement Social -->
+            <div class="slide" data-slide="6">
+                <h2>🤲 Engagement Social et Citoyen</h2>
+                <div class="image-placeholder">🌟</div>
+                <div class="list">
+                    <div class="list-item">♻️ <strong>Environnement</strong> : Initiatives écologiques et développement durable</div>
+                    <div class="list-item">🎯 <strong>Bénévolat</strong> : Participation active dans les associations</div>
+                    <div class="list-item">⚖️ <strong>Droits de l'Homme</strong> : Défense des valeurs démocratiques</div>
+                    <div class="list-item">🏥 <strong>Santé Communautaire</strong> : Sensibilisation et prévention</div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Défis -->
+            <div class="slide" data-slide="7">
+                <h2>⚠️ Défis à Surmonter</h2>
+                <div class="content-grid">
+                    <div class="card">
+                        <span class="icon">💼</span>
+                        <h3>Chômage</h3>
+                        <p>Taux élevé chez les jeunes diplômés</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">🌆</span>
+                        <h3>Exode Rural</h3>
+                        <p>Migration vers les villes</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">📱</span>
+                        <h3>Fracture Numérique</h3>
+                        <p>Inégalités d'accès aux technologies</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">🎓</span>
+                        <h3>Adéquation Formation-Emploi</h3>
+                        <p>Décalage entre compétences et besoins du marché</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Conclusion -->
+            <div class="slide" data-slide="8">
+                <h2>🌟 Vision d'Avenir</h2>
+                <div class="image-placeholder">🚀</div>
+                <p><strong class="highlight">La jeunesse marocaine</strong> est au cœur de la transformation du pays.</p>
+                <p style="margin-top: 20px;">Avec <strong class="highlight">l'éducation</strong>, <strong class="highlight">l'innovation</strong> et <strong class="highlight">l'engagement citoyen</strong>, les jeunes Marocains construisent un avenir prospère et moderne.</p>
+                <p style="margin-top: 20px; font-size: 1.5em; color: #C1272D;">🇲🇦 <strong>Ensemble vers le Maroc de demain!</strong> 🇲🇦</p>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn">← Précédent</button>
+            <button class="nav-btn" id="nextBtn">Suivant →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function updateSlides() {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev', 'next');
+
+                if (index + 1 === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index + 1 === currentSlide - 1) {
+                    slide.classList.add('prev');
+                } else if (index + 1 === currentSlide + 1) {
+                    slide.classList.add('next');
+                }
+            });
+
+            document.getElementById('currentSlide').textContent = currentSlide;
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlides();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlides();
+            }
+        });
+
+        // Navigation au clavier
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentSlide > 1) {
+                currentSlide--;
+                updateSlides();
+            } else if (e.key === 'ArrowRight' && currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlides();
+            }
+        });
+
+        // Animation de rotation 3D pour la présentation
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 20;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 20;
+
+            const activeSlide = document.querySelector('.slide.active');
+            if (activeSlide) {
+                activeSlide.style.transform = `translateZ(0) rotateY(${mouseX * 0.5}deg) rotateX(${-mouseY * 0.5}deg)`;
+            }
+        });
+
+        updateSlides();
+    </script>
+</body>
+</html>
